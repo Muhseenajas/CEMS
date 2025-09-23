@@ -1,0 +1,251 @@
+{% extends 'admins/index.html' %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - View Events</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <style>
+    .img-thumbnail { width: 60px; height: 60px; }
+    .filter-container { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <h2 class="mb-4">Manage Events</h2>
+
+    <!-- Date Range Filter -->
+    <div class="row filter-container">
+      <div class="col-md-3">
+        <label for="min-date" class="form-label">From Date:</label>
+        <input type="date" id="min-date" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label for="max-date" class="form-label">To Date:</label>
+        <input type="date" id="max-date" class="form-control">
+      </div>
+    </div>
+
+    <table id="eventTable" class="table table-striped table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Organizer</th>
+          <th>MeetUrl</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Photo</th>
+          <th>Date</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in events %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ e.name }}</td>
+          <td>{{ e.EVENTORGANAIZER.name }}</td>
+          <td>{% if e.eventtype == "online" %}{{ e.meeturl }}{% else %}-{% endif %}</td>
+          <td>{{ e.description }}</td>
+          <td>{{ e.eventtype }}</td>
+          <td><img src="{{ e.photo }}" class="img-thumbnail"></td>
+          <td>{{ e.date }}</td>
+          <td>{{ e.amount }}</td>
+          <td>
+            {% if e.status == "pending" %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% elif e.status == "approved" %}
+              <span class="badge bg-success">Approved</span>
+            {% elif e.status == "rejected" %}
+              <span class="badge bg-danger">Rejected</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if e.status == "pending" %}
+              <a href="/myapp/approve_event/{{ e.id }}" class="btn btn-sm btn-success">Approve</a>
+              <a href="/myapp/Reject_event/{{ e.id }}" class="btn btn-sm btn-danger">Reject</a>
+            {% else %}
+              <em>No actions</em>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- JS -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+  <script>
+    $(document).ready(function () {
+      // Custom filtering for date range
+      $.fn.dataTable.ext.search.push(
+        function (settings, data, dataIndex) {
+          var min = $('#min-date').val();
+          var max = $('#max-date').val();
+          var date = data[7]; // Column index for "Date"
+
+          if (!date) return true;
+
+          var eventDate = new Date(date);
+
+          if ((min === "" && max === "") ||
+              (min === "" && eventDate <= new Date(max)) ||
+              (max === "" && eventDate >= new Date(min)) ||
+              (eventDate >= new Date(min) && eventDate <= new Date(max))) {
+            return true;
+          }
+          return false;
+        }
+      );
+
+      var table = $('#eventTable').DataTable({
+        "pageLength": 5,
+        "lengthMenu": [5, 10, 20, 50, 100], // Show entries dropdown
+        "searching": true,   // Enable search bar
+        "ordering": true     // Enable column sorting
+      });
+
+      // Event listener for date inputs
+      $('#min-date, #max-date').on('change', function () {
+        table.draw();
+      });
+    });
+  </script>
+</body>
+</html>
+{% endblock %}
+
+
+
+{#{% extends 'admins/index.html' %}#}
+{#{% block body %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#  <meta charset="UTF-8">#}
+{#  <title>Admin - View Events</title>#}
+{#  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">#}
+{#  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">#}
+{#  <style>#}
+{#    .img-thumbnail { width: 60px; height: 60px; }#}
+{#    .filter-container { margin-bottom: 20px; }#}
+{#  </style>#}
+{#</head>#}
+{#<body>#}
+{#  <div class="container mt-5">#}
+{#    <h2 class="mb-4">Manage Events</h2>#}
+{##}
+{#    <!-- Date Range Filter -->#}
+{#    <div class="row filter-container">#}
+{#      <div class="col-md-3">#}
+{#        <label for="min-date" class="form-label">From Date:</label>#}
+{#        <input type="date" id="min-date" class="form-control">#}
+{#      </div>#}
+{#      <div class="col-md-3">#}
+{#        <label for="max-date" class="form-label">To Date:</label>#}
+{#        <input type="date" id="max-date" class="form-control">#}
+{#      </div>#}
+{#    </div>#}
+{##}
+{#    <table id="eventTable" class="table table-striped table-bordered">#}
+{#      <thead class="table-dark">#}
+{#        <tr>#}
+{#          <th>#</th>#}
+{#          <th>Name</th>#}
+{#          <th>Organizer</th>#}
+{#          <th>MeetUrl</th>#}
+{#          <th>Description</th>#}
+{#          <th>Type</th>#}
+{#          <th>Photo</th>#}
+{#          <th>Date</th>#}
+{#          <th>Amount</th>#}
+{#          <th>Status</th>#}
+{#          <th>Actions</th>#}
+{#        </tr>#}
+{#      </thead>#}
+{#      <tbody>#}
+{#        {% for e in events %}#}
+{#        <tr>#}
+{#          <td>{{ forloop.counter }}</td>#}
+{#          <td>{{ e.name }}</td>#}
+{#          <td>{{ e.EVENTORGANAIZER.name }}</td>#}
+{#          <td>{% if e.eventtype == "online" %}{{ e.meeturl }}{% else %}-{% endif %}</td>#}
+{#          <td>{{ e.description }}</td>#}
+{#          <td>{{ e.eventtype }}</td>#}
+{#          <td><img src="{{ e.photo }}" class="img-thumbnail"></td>#}
+{#          <td>{{ e.date }}</td>#}
+{#          <td>{{ e.amount }}</td>#}
+{#          <td>#}
+{#            {% if e.status == "pending" %}#}
+{#              <span class="badge bg-warning text-dark">Pending</span>#}
+{#            {% elif e.status == "approved" %}#}
+{#              <span class="badge bg-success">Approved</span>#}
+{#            {% elif e.status == "rejected" %}#}
+{#              <span class="badge bg-danger">Rejected</span>#}
+{#            {% endif %}#}
+{#          </td>#}
+{#          <td>#}
+{#            {% if e.status == "pending" %}#}
+{#              <a href="/myapp/approve_event/{{ e.id }}" class="btn btn-sm btn-success">Approve</a>#}
+{#              <a href="/myapp/Reject_event/{{ e.id }}" class="btn btn-sm btn-danger">Reject</a>#}
+{#            {% else %}#}
+{#              <em>No actions</em>#}
+{#            {% endif %}#}
+{#          </td>#}
+{#        </tr>#}
+{#        {% endfor %}#}
+{#      </tbody>#}
+{#    </table>#}
+{#  </div>#}
+{##}
+{#  <!-- JS -->#}
+{#  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>#}
+{#  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>#}
+{##}
+{#  <script>#}
+{#    $(document).ready(function () {#}
+{#      // Custom filtering for date range#}
+{#      $.fn.dataTable.ext.search.push(#}
+{#        function (settings, data, dataIndex) {#}
+{#          var min = $('#min-date').val();#}
+{#          var max = $('#max-date').val();#}
+{#          var date = data[7]; // Column index for "Date"#}
+{##}
+{#          if (!date) return true;#}
+{##}
+{#          var eventDate = new Date(date);#}
+{##}
+{#          if ((min === "" && max === "") ||#}
+{#              (min === "" && eventDate <= new Date(max)) ||#}
+{#              (max === "" && eventDate >= new Date(min)) ||#}
+{#              (eventDate >= new Date(min) && eventDate <= new Date(max))) {#}
+{#            return true;#}
+{#          }#}
+{#          return false;#}
+{#        }#}
+{#      );#}
+{##}
+{#      var table = $('#eventTable').DataTable({#}
+{#        "pageLength": 5,#}
+{#        "lengthMenu": [5, 10, 20, 50],#}
+{#      });#}
+{##}
+{#      // Event listener for date inputs#}
+{#      $('#min-date, #max-date').on('change', function () {#}
+{#        table.draw();#}
+{#      });#}
+{#    });#}
+{#  </script>#}
+{#</body>#}
+{#</html>#}
+{#{% endblock %}#}
